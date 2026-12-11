@@ -1,0 +1,58 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "postgresql"
+ url = env("DATABASE_URL")
+}
+enum Role {
+ STUDENT
+ TUTOR
+ ADMIN
+}
+enum Status {
+ PENDING
+ CONFIRMED
+ CANCELLED
+}
+model User {
+ id Int @id @default(autoincrement())
+ email String @unique
+ name String
+ password String
+ role Role @default(STUDENT)
+ slots Slot[]
+ bookings Booking[]
+ tokens RefreshToken[]
+}
+model Subject {
+ id Int @id @default(autoincrement())
+ name String @unique
+ slots Slot[]
+}
+model Slot {
+ id Int @id @default(autoincrement())
+ tutorId Int
+ tutor User @relation(fields: [tutorId], references: [id])
+ subjectId Int
+ subject Subject @relation(fields: [subjectId], references: [id])
+ startsAt DateTime
+ price Int
+ booking Booking?
+ @@unique([tutorId, startsAt])
+}
+model Booking {
+ id Int @id @default(autoincrement())
+ studentId Int
+ student User @relation(fields: [studentId], references: [id])
+ slotId Int @unique
+ slot Slot @relation(fields: [slotId], references: [id])
+ status Status @default(PENDING)
+}
+model RefreshToken {
+ id Int @id @default(autoincrement())
+ hash String @unique
+ userId Int
+ user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+ expiresAt DateTime
+}
